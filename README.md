@@ -9,7 +9,6 @@ This project can be built as a standalone desktop application using Tauri, allow
 
 - [Rust](https://rustup.rs/) (for Tauri)
 - [Node.js](https://nodejs.org/) (for package management)
-- Python 3 (for development server)
 
 ### Development
 
@@ -35,6 +34,22 @@ This will create platform-specific installers in the `src-tauri/target/release/b
 - **Windows**: `.exe` installer and `.msi` files
 - **Linux**: `.deb`, `.AppImage`, and `.rpm` files
 
+### Mobile (Android & iOS)
+
+Mobile builds are also supported via Tauri. Initialize target platforms first, then build:
+
+```bash
+# Android
+npm run android:init
+npm run android:dev       # development
+npm run android:build     # production build
+
+# iOS
+npm run ios:init
+npm run ios:dev           # development
+npm run ios:build         # production build
+```
+
 ### Web Version
 
 The original web version can still be served using:
@@ -43,59 +58,78 @@ The original web version can still be served using:
 npm run dev
 ```
 
-Then open `http://localhost:3000` in your browser.
+Then open `http://localhost:5173` in your browser.
 
 ## Adding new desktop icons
-WARNING: This section is out of date.
-1. Search in the document for `<!-- Desktop Icons -->`
-2. Copy one of them and customize as needed:
-```
-  <div id="icon-computer" class="flex flex-col items-center cursor-pointer draggable-icon"
-    data-window-title="My Computer" data-window-id="desktopIcon1" data-window-type="default"
-    data-window-dimensions='{"type": "default"}'>
-    <img src="./image/computer.svg" alt="My Computer" class="mb-1 shadow-lg max-w-20" />
-    <span class="text-xs">My Computer</span>
-  </div>
-```
-3. Example icon:
-```
-  <div id="example" class="flex flex-col items-center cursor-pointer draggable-icon"
-    data-window-title="Example" data-window-id="desktopIcon1" data-window-type="default"
-    data-window-dimensions='{"type": "default"}'
-    data-window-content='<p>This is example markup. Recommended to ampersand escape reserved characters.</p>'>
-    <img src="./image/example.svg" alt="Example" class="mb-1 shadow-lg max-w-20" />
-    <span class="text-xs">Example</span>
-  </div>
+
+Desktop icons are rendered automatically from the file system state. The easiest way to add a custom icon is via `custom_branding/custom_apps.json`. Set `"filepath": "C://Desktop"` to place it on the desktop.
+
+See [wiki/CUSTOM_APPS.md](wiki/CUSTOM_APPS.md) for the full schema and examples.
+
+Example entry in `custom_branding/custom_apps.json`:
+```json
+{
+  "apps": [
+    {
+      "title": "My App",
+      "html_content": "my-app.html",
+      "app_icon": "my-app.png",
+      "open_on_pageload": "false",
+      "compostable": "false",
+      "filepath": "C://Desktop",
+      "start_menu": "false",
+      "start_menu_location": "default"
+    }
+  ]
+}
 ```
 
 ## Adding new Start Menu items
-WARNING: This section is out of date.
-1. Search in the document for `<!-- Start Menu -->`
-2. Copy one of them and customize as needed:
-```html
-<li class="px-4 py-2 hover:bg-gray-50 cursor-pointer" onclick="openNav('Settings', { type: 'default' }, 'Settings')">Settings</li>
-```
-3. Modified menu item:
-```html
-<li class="px-4 py-2 hover:bg-gray-50 cursor-pointer" onclick="openNav('ExampleItem', '<p class=&quot;font-bold&quot;>This is some example content using HTML markup</p>', { type: 'integer', width: 600, height: 400 }, 'ExampleItem')">Example Item</li>
+
+Start menu items are managed automatically. To add a custom item, add an entry to `custom_branding/custom_apps.json` with `"start_menu": "true"`. The `"start_menu_location"` property controls where it appears:
+
+- `"default"` — main menu area
+- `"games"` — grouped with games
+- `"utilities"` — grouped with utility apps
+- any other string — creates a new named submenu
+
+See [wiki/CUSTOM_APPS.md](wiki/CUSTOM_APPS.md) for the full schema and examples.
+
+Example entry in `custom_branding/custom_apps.json`:
+```json
+{
+  "apps": [
+    {
+      "title": "My App",
+      "html_content": "my-app.html",
+      "app_icon": "my-app.png",
+      "open_on_pageload": "false",
+      "compostable": "false",
+      "filepath": "C://Desktop",
+      "start_menu": "true",
+      "start_menu_location": "default"
+    }
+  ]
+}
 ```
 
 ## Adding new media files for the Documents folder
-WARNING: This section is out of date.
-1. Add the filename in `api/media.json`
+1. Add the filename in `public/api/media.json`
 ```json
-[
-  "inspo.jpg",
-  "mail.mp3",
-  "test.html",
-  "FAQ.md",
-  "contact.txt",
-  "my-new-item.webp"
-]
+{
+  "files": [
+    "inspo.jpg",
+    "mail.mp3",
+    "test.html",
+    "FAQ.md",
+    "contact.txt",
+    "my-new-item.webp"
+  ]
+}
 ```
-2. Paste your new file in the `media` folder
+2. Paste your new file in the `public/media` folder
 ```
-media
+public/media
 ├── FAQ.md
 ├── contact.txt
 ├── inspo.jpg
@@ -129,7 +163,7 @@ export default defineConfig({
   publicDir: 'public', // Ensure public files are copied
   server: {
     port: 5173,
-    strictPort: true, // Fail if port 8080 is not available
+    strictPort: true, // Fail if port 5173 is not available
     allowedHosts: ['localhost', 'irm-indev.ngrok.io', 'your-own-ngrok.ngrok.io'] // Only bind to localhost for security
   }
 })
